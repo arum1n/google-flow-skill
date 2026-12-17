@@ -1,0 +1,17 @@
+[
+  {
+    "name": "lighthouse-dusk",
+    "ratio": "16:9",
+    "prompt": "Photorealistic wide shot of a lighthouse on a rocky coast at dusk, warm light in the lantern room, smooth long-exposure sea, soft pastel sky, 35mm lens."
+  },
+  {
+    "name": "ceramic-cup",
+    "ratio": "1:1",
+    "prompt": "Studio product photo of a handmade speckled ceramic coffee cup on a linen cloth, soft window light from the left, shallow depth of field, warm neutral background."
+  },
+  {
+    "name": "forest-path-poster",
+    "ratio": "2:3",
+    "prompt": "Minimalist travel-poster illustration of a misty forest path in autumn, flat layered shapes, muted orange and teal palette, generous empty space at the top, no text."
+  }
+]

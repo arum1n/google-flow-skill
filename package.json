@@ -1,0 +1,36 @@
+{
+  "name": "google-flow-skill",
+  "version": "1.0.0",
+  "description": "Agent skill: generate images with Google Flow by driving a signed-in headless Chrome over CDP.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "google-flow",
+    "nano-banana",
+    "image-generation",
+    "playwright",
+    "cdp",
+    "headless-chrome"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "launch": "node scripts/launch_chrome.mjs",
+    "launch:visible": "node scripts/launch_chrome.mjs --visible",
+    "sign-in": "node scripts/launch_chrome.mjs --sign-in",
+    "status": "node scripts/launch_chrome.mjs --status",
+    "stop": "node scripts/launch_chrome.mjs --stop",
+    "batch": "node scripts/flow_batch.mjs",
+    "download": "node scripts/flow_download.mjs",
+    "check": "node --check scripts/flow_common.mjs && node --check scripts/flow_batch.mjs && node --check scripts/flow_download.mjs && node --check scripts/launch_chrome.mjs",
+    "test": "node --test test/helpers.test.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6"
+  }
+}

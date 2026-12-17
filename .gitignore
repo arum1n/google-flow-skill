@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# generated pictures, results and probes
+out/
+output/
+outputs/
+results.json
+download-results.json
+probe.json
+probe-*.png
+*-stopped.png
+
+# temporary files
+.tmp/
+tmp/
+*.tmp
+
+# Chrome profiles (they hold your Google session: never commit them)
+chrome-profile/
+*-profile/
+.google-flow-skill/
+
+# logs and OS files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
