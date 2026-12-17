@@ -6,7 +6,7 @@
 
 **Let an AI agent generate images with Google Flow: batch prompts in, image files out, through your own signed-in headless Chrome, with no API key and no password in the agent's hands.**
 
-An Agent Skill (`SKILL.md` format) for Claude Code and other agents that read skills, plus a few dependency-light Node scripts. It drives [Google Flow](https://flow.google.com) (Nano Banana image models) the way you would, in a dedicated Chrome profile you sign into once.
+An Agent Skill (`SKILL.md` format) for AI agents that read skills, plus a few dependency-light Node scripts. It drives [Google Flow](https://flow.google.com) (Nano Banana image models) the way you would, in a dedicated Chrome profile you sign into once.
 
 > **Unofficial.** Not affiliated with, endorsed by or supported by Google. See the [disclaimer](#disclaimer).
 
@@ -25,7 +25,7 @@ An Agent Skill (`SKILL.md` format) for Claude Code and other agents that read sk
 
 ```mermaid
 flowchart LR
-    A["AI agent<br/>(Claude Code + SKILL.md)"] -->|runs| B["scripts/*.mjs<br/>Node + playwright-core"]
+    A["AI agent<br/>(reads SKILL.md)"] -->|runs| B["scripts/*.mjs<br/>Node + playwright-core"]
     B -->|"CDP on 127.0.0.1:9222"| C["Headless Chrome<br/>dedicated, signed-in profile"]
     C -->|HTTPS| D["flow.google.com"]
     B -->|writes| E[("out-dir/<br/>images + results.json")]
@@ -90,7 +90,7 @@ node scripts/flow_batch.mjs examples/prompts.example.json out/first-run
 
 Result in `out/first-run/`: `01-lighthouse-dusk.jpg`, `02-ceramic-cup.jpg`, `03-forest-path-poster.jpg` and `results.json`. Add `--upscale` for `-2x-local.jpg` copies.
 
-With Claude Code you can simply ask: *"Generate these three images with Google Flow"*; the skill tells the agent how.
+With an agent that reads skills you can simply ask: *"Generate these three images with Google Flow"*; the skill tells the agent how.
 
 Other commands:
 

@@ -7,8 +7,7 @@ the model switched from Nano Banana 2.1 to 3 by itself, 0 credits, a 2720x1530 o
 
 - The batch selects **Nano Banana 3** in Flow's model dropdown by default and stops if the chip does
   not show it (`--model` / `FLOW_MODEL` to choose another).
-
-- `SKILL.md` for Claude Code / Agent Skills: setup, credit safety, how the batch waits, what Flow's
+- `SKILL.md` (Agent Skills format): setup, credit safety, how the batch waits, what Flow's
   page looks like, where it bites, how to recalibrate after a UI change, troubleshooting.
 - `scripts/launch_chrome.mjs`: cross-platform launcher for a dedicated Chrome profile with CDP,
   headless (`--headless=new`) by default; `--visible`, `--sign-in` (no debug port), `--status`,
