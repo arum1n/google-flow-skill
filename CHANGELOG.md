@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The batch selects **Nano Banana 3** in Flow's model dropdown by default and stops if the chip does
+  not show it (`--model` / `FLOW_MODEL` to choose another).
+
 ## 1.0.0 (2026-12-17)
 
 First public release, checked against Flow's December 2026 page.

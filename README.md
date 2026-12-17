@@ -111,6 +111,7 @@ Environment variables (each also has a flag):
 | --- | --- | --- |
 | `FLOW_CDP_URL` | `http://127.0.0.1:$FLOW_CDP_PORT` | CDP endpoint the scripts attach to (`--cdp`) |
 | `FLOW_CDP_PORT` | `9222` | CDP port for the launcher and the scripts (`--port`) |
+| `FLOW_MODEL` | `Nano Banana 3` | image model the batch selects (`--model`) |
 | `FLOW_PROJECT_ID` | none | Flow project id or URL; its tab is used, or opened (`--project`) |
 | `FLOW_PROFILE_DIR` | `~/.google-flow-skill/chrome-profile` | the dedicated Chrome profile (`--profile`) |
 | `CHROME_PATH` | auto-detected | Chrome executable (`--chrome`) |
@@ -118,11 +119,12 @@ Environment variables (each also has a flag):
 
 ## Credit safety
 
-Image generation with Flow's default Nano Banana model has cost **0 credits** at the time of writing; other models and video do not. The batch:
+The batch uses **Nano Banana 3** (selected automatically; `--model` or `FLOW_MODEL` to change it). It cost **0 credits** and returned 2048x2048 squares when checked on 17 December 2026; video and some models are paid. The batch:
 
 - reads the settings panel's cost line ("Generating will use 0 credits") before the first prompt and whenever the ratio or model chip changes;
 - **stops before generating** when the cost is above 0 or cannot be read, unless you pass `--allow-credits`;
-- never changes the model or the number of variants: what Flow's composer shows is what runs;
+- selects Nano Banana 3 and stops if Flow does not show it afterwards;
+- never changes the number of variants: what Flow's composer shows is what runs;
 - records the cost it read as `credits` in `results.json`.
 
 The download and probe commands never generate.

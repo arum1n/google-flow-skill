@@ -37,6 +37,8 @@ export const RATIOS = ['16:9', '4:3', '1:1', '3:4', '9:16', '3:2', '2:3', '5:4',
 
 /** A chip naming one of these is on an image model (used only when the panel shows no Image/Video toggle). */
 export const IMAGE_MODEL = /Banana|Imagen/i;
+/** The image model the batch selects unless told otherwise (0 credits when checked on 17 Dec 2026). */
+export const DEFAULT_MODEL = 'Nano Banana 3';
 
 // Only for a picture whose <img> src cannot be read (older labs.google pages).
 const LEGACY_MEDIA_URL = 'https://labs.google/fx/api/trpc/media.getMediaUrlRedirect?name=';
@@ -447,6 +449,33 @@ export async function clickGenerate(page) {
 }
 
 /**
+ * Picks `model` (e.g. "Nano Banana 3") in the open settings panel's model dropdown and confirms the
+ * dropdown reads it afterwards. Returns { found, selected, value, candidates? }.
+ */
+async function selectModel(page, model) {
+  const dropdown = () => page.locator('button[aria-haspopup="menu"]').filter({ hasText: IMAGE_MODEL, visible: true }).first();
+  const read = async () => ((await dropdown().textContent({ timeout: 3000 }).catch(() => '')) || '')
+    .replace(/arrow_drop_down/g, '').replace(/\s+/g, ' ').trim();
+  if (!(await dropdown().count())) return { found: false, candidates: [] };
+  if ((await read()).includes(model)) return { found: true, selected: true, value: await read() };
+  await dropdown().click({ timeout: ACTION_TIMEOUT_MS });
+  const items = page.locator('[role="menuitemradio"], [role="menuitem"], [role="option"]').filter({ visible: true });
+  let item = items.filter({ hasText: model }).first();
+  for (let i = 0; i < 12 && !(await item.count()); i++) await page.waitForTimeout(250);
+  if (!(await item.count())) {
+    const candidates = (await items.allTextContents()).map(t => t.replace(/\s+/g, ' ').trim());
+    await page.keyboard.press('Escape').catch(() => {});
+    return { found: false, candidates };
+  }
+  await item.click({ timeout: ACTION_TIMEOUT_MS });
+  await page.waitForTimeout(900);
+  // Choosing a model may close the panel: reopen it so the ratio and the cost line can be read.
+  if (!(await settingsOpen(page))) await openSettings(page);
+  const value = await read();
+  return { found: true, selected: value.includes(model), value };
+}
+
+/**
  * Picks `ratio` in the open settings panel: the ratio dropdown (December 2026), or the older
  * ratio toggles. Returns { found, selected, via, option?, candidates? }.
  */
@@ -484,7 +513,7 @@ async function selectRatio(page, ratio) {
  * { ok: false, reason, candidates?, screenshot? }. On failure it saves `screenshot` while the
  * panel is still open.
  */
-export async function ensureRatio(page, ratio, { screenshot } = {}) {
+export async function ensureRatio(page, ratio, { screenshot, model } = {}) {
   let result;
   try {
     const chip = await inFlow(page, { op: 'chip', mark: true });
@@ -497,8 +526,13 @@ export async function ensureRatio(page, ratio, { screenshot } = {}) {
       if (mode.found && !mode.image) {
         result = { ok: false, reason: 'the settings panel is on Video, not Image', mode };
       } else {
-        const option = await selectRatio(page, ratio);
-        if (!option.found) {
+        const picked = model ? await selectModel(page, model) : { found: true, selected: true };
+        const option = !picked.found || !picked.selected ? null : await selectRatio(page, ratio);
+        if (!option) {
+          result = picked.found
+            ? { ok: false, reason: `the model dropdown does not read "${model}" after choosing it (it reads "${picked.value}")` }
+            : { ok: false, reason: `no "${model}" in the model dropdown`, candidates: picked.candidates };
+        } else if (!option.found) {
           result = { ok: false, reason: `no ${ratio} option in the settings panel (${option.via})`, candidates: option.candidates };
         } else if (!option.selected) {
           result = { ok: false, reason: `${ratio} does not read as selected after choosing it (${option.via})`, candidates: [option.option] };

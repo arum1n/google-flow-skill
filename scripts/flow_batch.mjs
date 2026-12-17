@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  IMAGE_MODEL, RATIOS, clickGenerate, connectFlow, defaultCdpUrl, ensureRatio, fetchOriginal, fillPrompt,
+  DEFAULT_MODEL, IMAGE_MODEL, RATIOS, clickGenerate, connectFlow, defaultCdpUrl, ensureRatio, fetchOriginal, fillPrompt,
   nearestRatio, pendingOnPage, readChip, uuidsOnPage, validatePrompts, variantsFromChip, waitForTilesLoaded,
   writePicture,
 } from './flow_common.mjs';
@@ -25,6 +25,7 @@ prompts.json is a JSON array, one object per prompt:
   prompt  the text typed into Flow's prompt box
 
 Options:
+  --model <name>    image model to select in Flow's settings panel (default: FLOW_MODEL, else "${DEFAULT_MODEL}")
   --upscale         also write a LOCAL 2x Lanczos enlargement (<nn>-<name>-2x-local.jpg); not Flow's upscaler
   --allow-credits   generate even when Flow's cost line is above 0 credits or unreadable (default: stop)
   --project <id>    Flow project id or URL to work in (default: FLOW_PROJECT_ID, else the open project tab)
@@ -33,8 +34,9 @@ Options:
   -h, --help        show this help
 
 Needs the Chrome from "node scripts/launch_chrome.mjs", signed in, with a Flow project open
-(or FLOW_PROJECT_ID / --project). The model and the x1..x4 count stay as Flow's composer shows them;
-every picture a prompt makes is saved.
+(or FLOW_PROJECT_ID / --project). The batch selects the model (Nano Banana 3 unless --model) and stops
+if Flow does not show it; the x1..x4 count stays as the composer shows it. Every picture a prompt makes
+is saved.
 
 Output in <out-dir>:
   <nn>-<name>.<ext>      Flow's original (=s0) for the prompt's first picture
@@ -49,6 +51,7 @@ try {
     allowPositionals: true,
     options: {
       help: { type: 'boolean', short: 'h' },
+      model: { type: 'string' },
       upscale: { type: 'boolean' },
       'allow-credits': { type: 'boolean' },
       project: { type: 'string' },
@@ -66,6 +69,7 @@ if (opts.help) {
   process.exit(0);
 }
 const [promptsFile, outDir] = args.positionals;
+const MODEL = opts.model || process.env.FLOW_MODEL || DEFAULT_MODEL;
 if (!promptsFile || !outDir || args.positionals.length > 2) {
   console.error('usage: node scripts/flow_batch.mjs <prompts.json> <out-dir> [--upscale] [--allow-credits] [--project <id>] [--cdp <url>] [--timeout <sec>]\nRun with --help for details.');
   process.exit(2);
@@ -220,10 +224,13 @@ try {
       }
 
       const chip = await readChip(page);
-      if (!confirmed || confirmed.ratio !== ratio || confirmed.chip !== chip) {
+      if (!confirmed || confirmed.ratio !== ratio || confirmed.chip !== chip || !(chip || '').includes(MODEL)) {
         const screenshot = `${stem}-stopped.png`;
-        const set = await ensureRatio(page, ratio, { screenshot }).catch(err => ({ ok: false, reason: short(err) }));
+        const set = await ensureRatio(page, ratio, { screenshot, model: MODEL }).catch(err => ({ ok: false, reason: short(err) }));
         let stop = set.ok ? null : `settings: ${set.reason}`;
+        if (!stop && !(set.chip || '').includes(MODEL)) {
+          stop = `the composer is not on ${MODEL} (chip: ${set.chip})`;
+        }
         if (!stop && !set.mode?.found && !IMAGE_MODEL.test(set.chip || '')) {
           stop = `the composer is not on an image model (chip: ${set.chip})`;
         }

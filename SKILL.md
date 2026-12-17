@@ -94,9 +94,14 @@ Flow shows a cost line in the composer's settings panel ("Generating will use 0 
   the user explicitly agreed to spend credits on this job, never on your own initiative.
 - It also stops when the panel is on Video, or (when no Image/Video toggle can be read) the chip names
   no image model.
-- The batch never changes the model, the thinking level or the x1..x4 count: what the chip shows is
-  what runs (it prints it as `composer:`). If the user wants another model or count, they set it in
-  Flow (or you do in a `--visible` window, with their consent), then run the batch.
+- **Model rule: always Nano Banana 3.** The batch selects it in the settings panel's model dropdown
+  and stops if the chip does not read `Nano Banana 3` afterwards. It cost 0 credits and returns
+  2048x2048 squares when checked on 17 December 2026; the cost check above still applies. Use another
+  model only when the user names it for the job (`--model "<name>"` or `FLOW_MODEL`). When you
+  generate any other way (MCP tool, by hand), pick Nano Banana 3 too.
+- The batch never changes the thinking level or the x1..x4 count: what the chip shows is what runs
+  (it prints it as `composer:`). If the user wants another count, they set it in Flow (or you do in
+  a `--visible` window, with their consent), then run the batch.
 - The probe and the download script never generate.
 
 ## Generating: the batch
