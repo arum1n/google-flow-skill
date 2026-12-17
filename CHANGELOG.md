@@ -1,13 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-17)
+
+First public release, checked live against Flow's December 2026 page (a one-prompt 16:9 batch:
+the model switched from Nano Banana 2.1 to 3 by itself, 0 credits, a 2720x1530 original saved).
 
 - The batch selects **Nano Banana 3** in Flow's model dropdown by default and stops if the chip does
   not show it (`--model` / `FLOW_MODEL` to choose another).
-
-## 1.0.0 (2026-12-17)
-
-First public release, checked against Flow's December 2026 page.
 
 - `SKILL.md` for Claude Code / Agent Skills: setup, credit safety, how the batch waits, what Flow's
   page looks like, where it bites, how to recalibrate after a UI change, troubleshooting.

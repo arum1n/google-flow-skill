@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/cover.png" alt="google-flow skill: an AI agent generating images in Google Flow through a headless Chrome" width="100%">
+  <img src="assets/cover.png" alt="Trading-card style artwork made with Google Flow: a crystal water dragon rising from a waterfall holds the white Flow beam, which breaks into a rainbow" width="520">
 </p>
 
 # google-flow skill
@@ -49,7 +49,7 @@ The agent only runs commands; your Google credentials stay inside the Chrome pro
 As a personal skill (available in every project):
 
 ```bash
-git clone https://github.com/OWNER_PLACEHOLDER/google-flow-skill.git ~/.claude/skills/google-flow
+git clone https://github.com/arum1n/google-flow-skill.git ~/.claude/skills/google-flow
 cd ~/.claude/skills/google-flow
 npm install
 ```
